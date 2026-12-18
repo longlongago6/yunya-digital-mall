@@ -1,4 +1,4 @@
-name: Publish static demo to GitHub Pages
+name: Publish storefront to GitHub Pages
 
 on:
   push:
