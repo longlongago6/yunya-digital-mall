@@ -52,7 +52,7 @@
     .letter-dialog h2 { margin: 15px 0 19px; color: #fff0d9; font-family: var(--serif); font-size: clamp(25px, 5vw, 34px); font-weight: 400; letter-spacing: .08em; }
     .letter-copy { margin: 0; color: #d7d9d8; font-family: var(--serif); font-size: 15px; letter-spacing: .04em; line-height: 2.1; }
     .letter-sign { margin: 20px 0 0; color: #efcf9f; font-family: var(--serif); font-size: 13px; line-height: 1.9; text-align: right; }
-    .food-question { margin: 29px 0 10px; color: #e9d6bb; font-size: 12px; font-weight: 500; letter-spacing: .12em; }
+    .food-question { margin: 24px 0 10px; color: #e9d6bb; font-size: 12px; font-weight: 500; letter-spacing: .12em; }
     .food-options { display: flex; flex-wrap: wrap; gap: 9px; }
     .choice, .gift-action { min-height: 39px; padding: 0 14px; border: 1px solid #dec08e55; border-radius: 999px; background: #f2d8ad0b; color: #f4dfbf; cursor: pointer; font-size: 12px; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
     .choice:hover, .choice[aria-pressed="true"], .gift-action:hover { transform: translateY(-1px); border-color: #edcb91b0; background: #f2d8ad1b; }
@@ -122,7 +122,7 @@
         <h1 id="greeting">冬至快乐</h1>
         <p class="subtitle">愿岁岁常欢愉，年年皆胜意</p>
         <div class="divider" aria-hidden="true">一碗人间</div>
-        <p class="wish">最长的夜里，也有热气腾腾的惦念。<br><em>愿你三餐暖，四季安，团圆常相伴。</em></p>
+        <p class="wish">最长的夜里，也有我惦记着你。<br><em>愿你天天开心，天冷记得多穿一点。</em></p>
         <button class="action" id="openLetter" type="button"><span class="spark" aria-hidden="true">✳</span> 打开给你的冬至心意</button>
       </section>
       <p class="season-note">月色正好 · 人间团圆 · 愿所有美好如期而至</p>
@@ -133,15 +133,26 @@
         <button class="close-letter" id="closeLetter" type="button" aria-label="关闭冬至信">×</button>
         <div class="letter-eyebrow">一封只给你的冬至信</div>
         <h2 id="letterTitle">亲爱的，冬至快乐</h2>
-        <p class="letter-copy">冬至的夜很长，可想到你，心里就一直暖暖的。谢谢你来到我的生活里，让平常的日子也有了期待。<br><br>愿你有热乎乎的晚餐，有说不完的开心，也有被认真珍惜的每一天。这个冬天，还有以后的很多个冬天，我都想陪你一起过。</p>
+        <p class="letter-copy">冬至快乐呀。希望你每天都开开心心，哪怕只是吃到喜欢的东西、听到一首好听的歌，也能有一点小小的快乐。<br><br>天气冷了记得多穿一件，围巾也别忘了。要好好吃饭、好好休息，也要记得有人一直惦记你。这个冬天想陪着你，以后的很多个冬天也想。</p>
         <p class="letter-sign">把今天的第一份偏爱送给你<br>—— 想你的人</p>
+        <p class="food-question">今天的你，更像哪一种？</p>
+        <div class="food-options" role="group" aria-label="选择今天的心情">
+          <button class="choice mood-choice" type="button" data-mood="happy">开心到冒泡</button>
+          <button class="choice mood-choice" type="button" data-mood="tired">有点累，想休息</button>
+          <button class="choice mood-choice" type="button" data-mood="hug">想被抱一下</button>
+        </div>
+        <p class="letter-feedback" id="moodFeedback" role="status" aria-live="polite">选一个心情，我就认真回应你。</p>
+        <div class="gift-actions">
+          <button class="gift-action" id="warmButton" type="button" aria-pressed="false">我会记得多穿一件 ♡</button>
+          <span class="letter-feedback" id="warmFeedback" role="status" aria-live="polite"></span>
+        </div>
         <p class="food-question">今晚的冬至限定，你选哪一份？</p>
         <div class="food-options" role="group" aria-label="选择冬至晚餐">
-          <button class="choice" type="button" data-choice="汤圆">汤圆</button>
-          <button class="choice" type="button" data-choice="饺子">饺子</button>
-          <button class="choice" type="button" data-choice="都要">都要，今天最大</button>
+          <button class="choice food-choice" type="button" data-choice="汤圆">汤圆</button>
+          <button class="choice food-choice" type="button" data-choice="饺子">饺子</button>
+          <button class="choice food-choice" type="button" data-choice="都要">都要，今天最大</button>
         </div>
-        <p class="letter-feedback" id="letterFeedback" role="status" aria-live="polite">选一个吧，我把你的答案记在这份心意里。</p>
+        <p class="letter-feedback" id="foodFeedback" role="status" aria-live="polite">再选一份冬至晚餐吧。</p>
         <div class="gift-actions">
           <button class="gift-action" id="hugButton" type="button">给你一个隔空抱抱 ♡</button>
           <button class="gift-action" id="copyLetter" type="button">复制这封信</button>
@@ -181,7 +192,9 @@
     }
 
     const letterDialog = document.querySelector('#letterDialog');
-    const letterFeedback = document.querySelector('#letterFeedback');
+    const moodFeedback = document.querySelector('#moodFeedback');
+    const foodFeedback = document.querySelector('#foodFeedback');
+    const warmFeedback = document.querySelector('#warmFeedback');
     const letterCopy = document.querySelector('.letter-copy').innerText;
     document.querySelector('#openLetter').addEventListener('click', () => letterDialog.showModal());
     document.querySelector('#closeLetter').addEventListener('click', () => letterDialog.close());
@@ -189,16 +202,37 @@
       if (event.target === letterDialog) letterDialog.close();
     });
 
-    document.querySelectorAll('.choice').forEach((choice) => {
+    document.querySelectorAll('.food-choice').forEach((choice) => {
       choice.addEventListener('click', () => {
-        document.querySelectorAll('.choice').forEach((option) => option.setAttribute('aria-pressed', String(option === choice)));
+        document.querySelectorAll('.food-choice').forEach((option) => option.setAttribute('aria-pressed', String(option === choice)));
         const responses = {
           '汤圆': '好呀，给你留一碗软软糯糯的汤圆。希望我们的日子也一直甜甜圆圆。',
           '饺子': '记下啦，给你准备热腾腾的饺子。你喜欢的口味，我也想慢慢记住。',
           '都要': '当然都给你。今天你最大，甜的咸的都安排上。'
         };
-        letterFeedback.textContent = responses[choice.dataset.choice];
+        foodFeedback.textContent = responses[choice.dataset.choice];
       });
+    });
+
+    document.querySelectorAll('.mood-choice').forEach((choice) => {
+      choice.addEventListener('click', () => {
+        document.querySelectorAll('.mood-choice').forEach((option) => option.setAttribute('aria-pressed', String(option === choice)));
+        const responses = {
+          happy: '那就把这份开心好好收下，今天的你值得好多好多快乐 ♡',
+          tired: '那就先歇一会儿，别太勉强自己。我在这里陪你。',
+          hug: '抱抱已送达，抱紧三秒，再多送你一点点偏爱 ♡'
+        };
+        moodFeedback.textContent = responses[choice.dataset.mood];
+        if (choice.dataset.mood === 'hug') document.querySelector('#hugButton').click();
+      });
+    });
+
+    document.querySelector('#warmButton').addEventListener('click', (event) => {
+      const button = event.currentTarget;
+      const isAcknowledged = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', String(!isAcknowledged));
+      button.textContent = isAcknowledged ? '我会记得多穿一件 ♡' : '好，我今天会穿暖暖的 ✓';
+      warmFeedback.textContent = isAcknowledged ? '' : '乖，围巾也记得戴上，想你从头到脚都暖暖的。';
     });
 
     document.querySelector('#hugButton').addEventListener('click', () => {
@@ -214,16 +248,16 @@
         letterInner.append(bubble);
         window.setTimeout(() => bubble.remove(), 2100);
       });
-      letterFeedback.textContent = '抱紧一点，再把今天的温暖分你一半 ♡';
+      moodFeedback.textContent = '抱紧一点，再把今天的温暖分你一半 ♡';
     });
 
     document.querySelector('#copyLetter').addEventListener('click', async () => {
       const message = `亲爱的，冬至快乐！\n\n${letterCopy}\n\n把今天的第一份偏爱送给你 —— 想你的人`;
       try {
         await navigator.clipboard.writeText(message);
-        letterFeedback.textContent = '这封信已经复制好，可以发给她啦 ♡';
+        foodFeedback.textContent = '这封信已经复制好，可以发给她啦 ♡';
       } catch {
-        letterFeedback.textContent = '复制没成功时，可以长按选择信件文字分享给她。';
+        foodFeedback.textContent = '复制没成功时，可以长按选择信件文字分享给她。';
       }
     });
   </script>
