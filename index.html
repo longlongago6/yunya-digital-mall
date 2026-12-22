@@ -43,6 +43,23 @@
     .action { display: inline-flex; align-items: center; gap: 10px; margin-top: 25px; padding: 11px 18px; border: 1px solid #e6c99b55; border-radius: 999px; background: #f1d5a70b; color: #f0dab7; cursor: pointer; font-size: 12px; letter-spacing: .12em; opacity: 0; transition: border-color .25s ease, background .25s ease, transform .25s ease; animation: rise 1s 1.4s ease forwards; }
     .action:hover { transform: translateY(-2px); border-color: #e6c99bb0; background: #f1d5a71c; }
     .action .spark { color: #f5cd8f; font-size: 16px; }
+    .letter-dialog { position: fixed; width: min(540px, calc(100% - 32px)); max-height: min(740px, calc(100% - 34px)); overflow: auto; padding: 0; border: 1px solid #e8d1ad44; border-radius: 20px; color: #f8ecd9; background: linear-gradient(145deg, #1b3040, #102332 70%); box-shadow: 0 28px 100px #020812a8; }
+    .letter-dialog[open] { animation: letter-arrive .45s cubic-bezier(.18,.72,.2,1) both; }
+    .letter-dialog::backdrop { background: #050d16b8; backdrop-filter: blur(8px); }
+    .letter-inner { position: relative; padding: clamp(28px, 6vw, 46px); }
+    .close-letter { position: absolute; top: 16px; right: 16px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #ffffff20; border-radius: 50%; background: #ffffff08; color: #e9dcc8; cursor: pointer; font-size: 20px; }
+    .letter-eyebrow { color: #e2bd89; font-size: 10px; letter-spacing: .28em; }
+    .letter-dialog h2 { margin: 15px 0 19px; color: #fff0d9; font-family: var(--serif); font-size: clamp(25px, 5vw, 34px); font-weight: 400; letter-spacing: .08em; }
+    .letter-copy { margin: 0; color: #d7d9d8; font-family: var(--serif); font-size: 15px; letter-spacing: .04em; line-height: 2.1; }
+    .letter-sign { margin: 20px 0 0; color: #efcf9f; font-family: var(--serif); font-size: 13px; line-height: 1.9; text-align: right; }
+    .food-question { margin: 29px 0 10px; color: #e9d6bb; font-size: 12px; font-weight: 500; letter-spacing: .12em; }
+    .food-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .choice, .gift-action { min-height: 39px; padding: 0 14px; border: 1px solid #dec08e55; border-radius: 999px; background: #f2d8ad0b; color: #f4dfbf; cursor: pointer; font-size: 12px; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+    .choice:hover, .choice[aria-pressed="true"], .gift-action:hover { transform: translateY(-1px); border-color: #edcb91b0; background: #f2d8ad1b; }
+    .letter-feedback { min-height: 23px; margin: 12px 0 0; color: #f0ca8e; font-size: 12px; line-height: 1.8; }
+    .gift-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 5px; }
+    .gift-action { border-color: #ffffff26; background: #ffffff0a; }
+    .heart-burst { position: absolute; z-index: 1; bottom: 74px; left: var(--x); color: #f4b9ba; font-size: var(--heart-size, 21px); pointer-events: none; animation: heart-float 1.8s ease-out forwards; }
     .season-note { margin: auto 0 0; padding-top: 30px; color: #b5bec4a8; font-size: 10px; letter-spacing: .2em; opacity: 0; animation: rise 1s 1.6s ease forwards; }
     .landscape { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: min(42vh, 365px); overflow: hidden; pointer-events: none; }
     .ridge { position: absolute; right: -8%; bottom: -1px; left: -8%; height: 75%; background: linear-gradient(160deg, #263c4b 0%, #142939 62%); clip-path: polygon(0 75%, 11% 62%, 21% 68%, 34% 39%, 44% 58%, 55% 28%, 65% 55%, 76% 35%, 86% 64%, 100% 42%, 100% 100%, 0 100%); }
@@ -66,6 +83,8 @@
     @keyframes twinkle { from { opacity: .22; transform: scale(.7); } to { opacity: .95; transform: scale(1.35); } }
     @keyframes fall { to { transform: translate3d(var(--drift, 18px), 110vh, 0); } }
     @keyframes window-glow { to { opacity: .58; box-shadow: 0 0 10px 3px #f3c8782b; } }
+    @keyframes letter-arrive { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes heart-float { 0% { opacity: 0; transform: translateY(12px) scale(.7) rotate(-10deg); } 18% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100px) scale(1.2) rotate(14deg); } }
     @media (max-width: 600px) {
       .content { padding: 29px 20px 27px; }
       .centerpiece { margin-top: clamp(150px, 26vh, 205px); }
@@ -104,12 +123,31 @@
         <p class="subtitle">愿岁岁常欢愉，年年皆胜意</p>
         <div class="divider" aria-hidden="true">一碗人间</div>
         <p class="wish">最长的夜里，也有热气腾腾的惦念。<br><em>愿你三餐暖，四季安，团圆常相伴。</em></p>
-        <button class="action" id="blessButton" type="button"><span class="spark" aria-hidden="true">✳</span> 把祝福送给大家</button>
+        <button class="action" id="openLetter" type="button"><span class="spark" aria-hidden="true">✳</span> 打开给你的冬至心意</button>
       </section>
       <p class="season-note">月色正好 · 人间团圆 · 愿所有美好如期而至</p>
     </div>
     <div class="credit" aria-hidden="true">WINTER SOLSTICE · 冬至</div>
-    <div class="toast" id="toast" role="status" aria-live="polite">冬至快乐，愿温暖与团圆常伴 ✨</div>
+    <dialog class="letter-dialog" id="letterDialog" aria-labelledby="letterTitle">
+      <div class="letter-inner" id="letterInner">
+        <button class="close-letter" id="closeLetter" type="button" aria-label="关闭冬至信">×</button>
+        <div class="letter-eyebrow">一封只给你的冬至信</div>
+        <h2 id="letterTitle">亲爱的，冬至快乐</h2>
+        <p class="letter-copy">冬至的夜很长，可想到你，心里就一直暖暖的。谢谢你来到我的生活里，让平常的日子也有了期待。<br><br>愿你有热乎乎的晚餐，有说不完的开心，也有被认真珍惜的每一天。这个冬天，还有以后的很多个冬天，我都想陪你一起过。</p>
+        <p class="letter-sign">把今天的第一份偏爱送给你<br>—— 想你的人</p>
+        <p class="food-question">今晚的冬至限定，你选哪一份？</p>
+        <div class="food-options" role="group" aria-label="选择冬至晚餐">
+          <button class="choice" type="button" data-choice="汤圆">汤圆</button>
+          <button class="choice" type="button" data-choice="饺子">饺子</button>
+          <button class="choice" type="button" data-choice="都要">都要，今天最大</button>
+        </div>
+        <p class="letter-feedback" id="letterFeedback" role="status" aria-live="polite">选一个吧，我把你的答案记在这份心意里。</p>
+        <div class="gift-actions">
+          <button class="gift-action" id="hugButton" type="button">给你一个隔空抱抱 ♡</button>
+          <button class="gift-action" id="copyLetter" type="button">复制这封信</button>
+        </div>
+      </div>
+    </dialog>
   </main>
   <script>
     const stars = document.querySelector('#stars');
@@ -142,20 +180,51 @@
       }
     }
 
-    const button = document.querySelector('#blessButton');
-    const toast = document.querySelector('#toast');
-    let toastTimer;
-    button.addEventListener('click', async () => {
-      const blessing = '冬至快乐，愿温暖与团圆常伴 ✨';
+    const letterDialog = document.querySelector('#letterDialog');
+    const letterFeedback = document.querySelector('#letterFeedback');
+    const letterCopy = document.querySelector('.letter-copy').innerText;
+    document.querySelector('#openLetter').addEventListener('click', () => letterDialog.showModal());
+    document.querySelector('#closeLetter').addEventListener('click', () => letterDialog.close());
+    letterDialog.addEventListener('click', (event) => {
+      if (event.target === letterDialog) letterDialog.close();
+    });
+
+    document.querySelectorAll('.choice').forEach((choice) => {
+      choice.addEventListener('click', () => {
+        document.querySelectorAll('.choice').forEach((option) => option.setAttribute('aria-pressed', String(option === choice)));
+        const responses = {
+          '汤圆': '好呀，给你留一碗软软糯糯的汤圆。希望我们的日子也一直甜甜圆圆。',
+          '饺子': '记下啦，给你准备热腾腾的饺子。你喜欢的口味，我也想慢慢记住。',
+          '都要': '当然都给你。今天你最大，甜的咸的都安排上。'
+        };
+        letterFeedback.textContent = responses[choice.dataset.choice];
+      });
+    });
+
+    document.querySelector('#hugButton').addEventListener('click', () => {
+      const letterInner = document.querySelector('#letterInner');
+      const hearts = ['♡', '♥', '♡', '♥', '♡'];
+      hearts.forEach((heart, index) => {
+        const bubble = document.createElement('span');
+        bubble.className = 'heart-burst';
+        bubble.textContent = heart;
+        bubble.style.setProperty('--x', `${14 + index * 17}%`);
+        bubble.style.setProperty('--heart-size', `${18 + (index % 3) * 6}px`);
+        bubble.style.animationDelay = `${index * 70}ms`;
+        letterInner.append(bubble);
+        window.setTimeout(() => bubble.remove(), 2100);
+      });
+      letterFeedback.textContent = '抱紧一点，再把今天的温暖分你一半 ♡';
+    });
+
+    document.querySelector('#copyLetter').addEventListener('click', async () => {
+      const message = `亲爱的，冬至快乐！\n\n${letterCopy}\n\n把今天的第一份偏爱送给你 —— 想你的人`;
       try {
-        await navigator.clipboard.writeText(blessing);
-        toast.textContent = '祝福已复制，快分享给你惦念的人 ✨';
+        await navigator.clipboard.writeText(message);
+        letterFeedback.textContent = '这封信已经复制好，可以发给她啦 ♡';
       } catch {
-        toast.textContent = blessing;
+        letterFeedback.textContent = '复制没成功时，可以长按选择信件文字分享给她。';
       }
-      toast.classList.add('show');
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2800);
     });
   </script>
 </body>
